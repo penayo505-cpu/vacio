@@ -21,7 +21,7 @@ def summary(result):
 
 def status(result):
     if not result.counts:
-        return "No se encontraron archivos PDF con nombres válidos."
+        return "No se encontraron archivos con nombres de factura válidos."
     if not result.missing_count:
         return "SECUENCIA COMPLETA. NO FALTAN FACTURAS"
     return f"Facturas faltantes: {result.missing_count}"

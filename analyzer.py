@@ -4,7 +4,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-_PATTERN = re.compile(r"[0-9]{3}-[0-9]{3}\s+([0-9]+)\s*\.pdf", re.IGNORECASE)
+_PATTERN = re.compile(r"[0-9]{3}-[0-9]{3}(?:\s*-\s*|\s+)([0-9]+)(?:\s*\..*)?")
 
 
 def validate_filename(value):
@@ -13,11 +13,9 @@ def validate_filename(value):
     if len(path) >= 2 and path[0] in "\"'" and path[-1] == path[0]:
         path = path[1:-1].strip()
     name = re.split(r"[/\\]", path)[-1].strip()
-    if not name.lower().endswith(".pdf"):
-        raise ValueError("La extensión debe ser .pdf.")
     match = _PATTERN.fullmatch(name)
     if not match:
-        raise ValueError("Se esperaba un nombre como 001-001 3178.pdf.")
+        raise ValueError("Se esperaba una serie y un número, como 001-001 3178 o 001-001-3178.")
     return match[1]
 
 

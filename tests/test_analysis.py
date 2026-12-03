@@ -93,7 +93,7 @@ class AnalysisTests(unittest.TestCase):
 
 
 class IOTests(unittest.TestCase):
-    def test_folder_is_read_only_and_checks_invalid_pdfs(self):
+    def test_folder_is_read_only_and_checks_invalid_names(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             for name in ("001-001 18.PDF", "001-001 20.pdf", "informe.pdf", "ignore.txt"):
@@ -101,8 +101,32 @@ class IOTests(unittest.TestCase):
             (folder / "001-001 19.pdf").mkdir()
             result = analyze(read_folder(folder))
             self.assertEqual(list(result.missing_numbers()), [19])
-            self.assertEqual(len(result.invalid), 1)
+            self.assertEqual(len(result.invalid), 2)
             self.assertEqual((folder / "001-001 18.PDF").read_bytes(), b"original")
+
+    def test_optional_extensions_and_separators_in_all_sources(self):
+        names = [
+            "001-001 4827.pdf.pdf",
+            "001-001 4828.pdf",
+            "001-001-4829",
+            "001-001-4830.PDF.PDF",
+            "001-001 4831",
+            "001-001 - 4832.docx",
+            "001-001-4833A.pdf",
+        ]
+        raw = "\n".join(names)
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for name in names:
+                (folder / name).touch()
+            listing = folder / "lista.txt"
+            listing.write_text(raw, encoding="utf-8")
+            sources = (read_pasted(raw), read_txt(listing), read_folder(folder))
+            for source, warnings in zip(sources, (1, 1, 2)):
+                result = analyze(source)
+                self.assertEqual(set(result.counts), set(range(4827, 4833)))
+                self.assertEqual(result.missing_count, 0)
+                self.assertEqual(len(result.invalid), warnings)
 
     def test_txt_encodings(self):
         with tempfile.TemporaryDirectory() as temp:

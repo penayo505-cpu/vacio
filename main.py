@@ -145,7 +145,7 @@ class App:
             display = path if len(path) <= available else "…" + path[-available:]
             self.source_label.configure(text=f"{prefix} · {display}")
         else:
-            self.source_label.configure(text="Pega un nombre de PDF o una ruta por línea.")
+            self.source_label.configure(text="Pega un nombre de factura o una ruta por línea.")
         self.input.configure(state="normal" if mode == "paste" else "disabled")
         self.invalidate()
         if mode == "paste":

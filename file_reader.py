@@ -20,7 +20,7 @@ def _nonempty_lines(stream):
 def read_folder(folder):
     paths = sorted(
         (path for path in Path(folder).iterdir()
-         if path.suffix.lower() == ".pdf" and stat.S_ISREG(path.stat().st_mode)),
+         if stat.S_ISREG(path.stat().st_mode)),
         key=lambda path: (path.name.casefold(), path.name),
     )
     for index, path in enumerate(paths, 1):
