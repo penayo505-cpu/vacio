@@ -4,12 +4,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-# Algunas exportaciones agregan «pdf» al número sin el punto inicial.
-_PATTERN = re.compile(
-    r"[0-9]{3}-[0-9]{3}(?:\s*-\s*|\s+)([0-9]+)(?:\s*pdf)?(?:\s*\..*)?",
-    re.IGNORECASE,
-)
-
+_PATTERN = re.compile(r"[0-9]{3}-[0-9]{3}(?:\s*-\s*|\s+)([0-9]+)")
 
 def validate_filename(value):
     """Valida el nombre base y devuelve la parte correspondiente a la factura."""
@@ -17,7 +12,7 @@ def validate_filename(value):
     if len(path) >= 2 and path[0] in "\"'" and path[-1] == path[0]:
         path = path[1:-1].strip()
     name = re.split(r"[/\\]", path)[-1].strip()
-    match = _PATTERN.fullmatch(name)
+    match = _PATTERN.match(name)
     if not match:
         raise ValueError("Se esperaba una serie y un número, como 001-001 3178 o 001-001-3178.")
     return match[1]

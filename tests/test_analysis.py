@@ -42,8 +42,10 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(result.invalid, [])
         self.assertEqual(result.missing_count, 0)
 
-        extra = analyze(read_pasted("001-001-4835PDF.pdf\n001-001 4836pdf99.pdf"))
-        self.assertEqual(set(extra.counts), {4835})
+        extra = analyze(read_pasted(
+            "001-001-4835PDF.pdf\n001-001 4836pdf99.pdf\n001-001 factura 4837.pdf"
+        ))
+        self.assertEqual(set(extra.counts), {4835, 4836})
         self.assertEqual(len(extra.invalid), 1)
 
     def test_duplicates(self):
@@ -63,7 +65,7 @@ class AnalysisTests(unittest.TestCase):
             'sin factura\r\n\r\n'
             'C:\\3179\\archivo.pdf\r\n'
             "  '001-001 3180 .pdf'  \r\n"
-            '001-001 3179 extra.pdf\r\n'
+            '001-001 extra 3179.pdf\r\n'
             '001-001 3181.pdf'
         )
         result = analyze(read_pasted(raw))
@@ -124,7 +126,7 @@ class IOTests(unittest.TestCase):
             "001-001-4830.PDF.PDF",
             "001-001 4831",
             "001-001 - 4832.docx",
-            "001-001-4833A.pdf",
+            "001-001-A4833.pdf",
         ]
         raw = "\n".join(names)
         with tempfile.TemporaryDirectory() as temp:
