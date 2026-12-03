@@ -34,6 +34,18 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(set(result.counts), set(numbers))
         self.assertEqual(list(result.missing_numbers()), sorted(set(range(3263, 3415)) - set(numbers)))
 
+    def test_filenames_with_pdf_before_first_dot(self):
+        names = ["001-001 4827pdf.pdf", "001-001 4828pdf.pdf"]
+        names.extend(f"001-001 {number} pdf.pdf" for number in range(4829, 4835))
+        result = analyze(read_pasted("\n".join(names)))
+        self.assertEqual(set(result.counts), set(range(4827, 4835)))
+        self.assertEqual(result.invalid, [])
+        self.assertEqual(result.missing_count, 0)
+
+        extra = analyze(read_pasted("001-001-4835PDF.pdf\n001-001 4836pdf99.pdf"))
+        self.assertEqual(set(extra.counts), {4835})
+        self.assertEqual(len(extra.invalid), 1)
+
     def test_duplicates(self):
         result = analyze(entries([3178, 3179, 3179, 3180]))
         self.assertEqual(result.duplicates, {3179: 2})

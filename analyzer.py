@@ -4,7 +4,11 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-_PATTERN = re.compile(r"[0-9]{3}-[0-9]{3}(?:\s*-\s*|\s+)([0-9]+)(?:\s*\..*)?")
+# Algunas exportaciones agregan «pdf» al número sin el punto inicial.
+_PATTERN = re.compile(
+    r"[0-9]{3}-[0-9]{3}(?:\s*-\s*|\s+)([0-9]+)(?:\s*pdf)?(?:\s*\..*)?",
+    re.IGNORECASE,
+)
 
 
 def validate_filename(value):
