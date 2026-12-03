@@ -1,0 +1,2 @@
+# Sin dependencias externas para ejecutar la aplicación o las pruebas.
+# Tkinter se incluye en el instalador oficial de Python para Windows.
